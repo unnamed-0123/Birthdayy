@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy Birthday!</title>
+  
+  <!-- Canvas Confetti CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #0b132b;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      font-family: 'Georgia', serif;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Cursor Sparkle Particles */
+    .sparkle {
+      position: fixed;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      animation: sparkleFade 0.8s linear forwards;
+    }
+
+    @keyframes sparkleFade {
+      0% {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 1;
+        box-shadow: 0 0 8px rgba(253, 224, 71, 0.8);
+      }
+      100% {
+        transform: translate(-50%, -50%) translate(var(--dx), var(--dy)) scale(0);
+        opacity: 0;
+        box-shadow: 0 0 0px rgba(253, 224, 71, 0);
+      }
+    }
+
+    /* Glowing Background Stars */
+    .stars-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .star {
+      position: absolute;
+      top: var(--top);
+      left: var(--left);
+      width: var(--size);
+      height: var(--size);
+      background-color: #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 0 8px 2px rgba(255, 255, 255, 0.8), 0 0 16px 4px rgba(147, 197, 253, 0.6);
+      animation: twinkle var(--duration) ease-in-out infinite alternate;
+      animation-delay: var(--delay);
+    }
+
+    @keyframes twinkle {
+      0% { opacity: 0.2; transform: scale(0.8); }
+      100% { opacity: 1; transform: scale(1.4); }
+    }
+
+    /* Floating Background Text */
+    .floating-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .float-text {
+      position: absolute;
+      bottom: -40px;
+      left: var(--left);
+      font-size: var(--size);
+      color: rgba(224, 242, 254, 0.35);
+      font-style: italic;
+      white-space: nowrap;
+      animation: floatUp var(--duration) linear infinite;
+      animation-delay: var(--delay);
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) rotate(-5deg); opacity: 0; }
+      15% { opacity: 0.6; }
+      85% { opacity: 0.6; }
+      100% { transform: translateY(-105vh) rotate(15deg); opacity: 0; }
+    }
+
+    .card {
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Fill-Up Animation Wrapper */
+    .cake-fill-wrapper {
+      padding-top: 60px;
+      clip-path: inset(100% 0 0 0);
+      animation: fillUp 4s ease-out forwards;
+    }
+
+    @keyframes fillUp {
+      0% { clip-path: inset(100% 0 0 0); }
+      100% { clip-path: inset(0% 0 0 0); }
+    }
+
+    /* Cake Structure */
+    .cake {
+      width: 220px;
+      position: relative;
+      margin: 0 auto;
+    }
+
+    .layer {
+      width: 100%;
+      height: 28px;
+      border-radius: 4px;
+      margin-bottom: 4px;
+      box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.2);
+    }
+
+    .layer-bottom { background: #1e3a8a; }
+    .layer-middle { background: #2563eb; }
+    .layer-top { background: #3b82f6; }
+
+    .icing {
+      position: absolute;
+      top: 0;
+      left: -4px;
+      width: 228px;
+      height: 22px;
+      background-color: #ffffff;
+      border-radius: 8px 8px 0 0;
+      z-index: 2;
+      box-shadow: 0 2px 8px rgba(255, 255, 255, 0.3);
+    }
+
+    .drips {
+      position: absolute;
+      top: 18px;
+      left: -4px;
+      width: 228px;
+      display: flex;
+      justify-content: space-around;
+      z-index: 2;
+    }
+
+    .drip {
+      background-color: #ffffff;
+      border-radius: 0 0 10px 10px;
+    }
+    .drip:nth-child(1) { height: 20px; width: 18px; }
+    .drip:nth-child(2) { height: 35px; width: 22px; }
+    .drip:nth-child(3) { height: 15px; width: 16px; }
+    .drip:nth-child(4) { height: 30px; width: 20px; }
+    .drip:nth-child(5) { height: 18px; width: 18px; }
+
+    .candle {
+      position: absolute;
+      top: -40px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 8px;
+      height: 40px;
+      background: #ffffff;
+      border-radius: 3px;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+      z-index: 3;
+    }
+
+    .fuego {
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 10px;
+      height: 18px;
+      background: #ffdb4d;
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      box-shadow: 0 0 12px #ff9900, 0 0 25px #ffcc00;
+      opacity: 0;
+      animation: ignite 0.4s 4s forwards, flicker 0.8s 4.4s infinite alternate ease-in-out;
+    }
+
+    @keyframes ignite {
+      0% { opacity: 0; transform: translateX(-50%) scale(0); }
+      100% { opacity: 1; transform: translateX(-50%) scale(1); }
+    }
+
+    @keyframes flicker {
+      0% { transform: translateX(-50%) scale(1); opacity: 0.9; }
+      100% { transform: translateX(-50%) scale(1.15) rotate(2deg); opacity: 1; }
+    }
+
+    .plate {
+      width: 250px;
+      height: 8px;
+      background-color: #334155;
+      border-radius: 10px;
+      margin: -2px auto 0 auto;
+    }
+
+    .text {
+      margin-top: 25px;
+      color: #fde047;
+      font-style: italic;
+      text-shadow: 0 0 12px rgba(253, 224, 71, 0.4);
+      opacity: 0;
+      animation: fadeInText 1s 4.2s forwards, floatBob 3s ease-in-out 5.2s infinite alternate;
+    }
+
+    .text p {
+      color: #93c5fd;
+      margin-top: 4px;
+      font-size: 1.2rem;
+    }
+
+    @keyframes fadeInText { to { opacity: 1; } }
+    @keyframes floatBob { 0% { transform: translateY(0); } 100% { transform: translateY(-8px); } }
+
+    /* Interactive Gift Box Button */
+    .gift-btn {
+      margin-top: 18px;
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.4), rgba(37, 99, 235, 0.6));
+      border: 1px solid rgba(147, 197, 253, 0.6);
+      color: #ffffff;
+      padding: 10px 20px;
+      border-radius: 25px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      cursor: pointer;
+      backdrop-filter: blur(5px);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3), 0 0 10px rgba(147, 197, 253, 0.4);
+      opacity: 0;
+      animation: fadeInText 1s 4.5s forwards, pulseGift 2s infinite ease-in-out 5.5s;
+      transition: all 0.3s ease;
+    }
+
+    .gift-btn:hover {
+      transform: scale(1.08);
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.7), rgba(37, 99, 235, 0.9));
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4), 0 0 18px rgba(253, 224, 71, 0.6);
+    }
+
+    @keyframes pulseGift {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    /* Birthday Letter Modal Overlay */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(11, 19, 43, 0.85);
+      backdrop-filter: blur(8px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.4s ease;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-card {
+      background: #1e293b;
+      border: 2px solid rgba(147, 197, 253, 0.5);
+      border-radius: 16px;
+      padding: 30px 25px;
+      max-width: 380px;
+      width: 85%;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 25px rgba(59, 130, 246, 0.4);
+      transform: scale(0.8);
+      transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .modal-overlay.active .modal-card {
+      transform: scale(1);
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 12px;
+      right: 15px;
+      background: none;
+      border: none;
+      color: #93c5fd;
+      font-size: 1.4rem;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+
+    .close-btn:hover {
+      color: #fde047;
+    }
+
+    .modal-card h2 {
+      color: #fde047;
+      font-size: 1.6rem;
+      margin-bottom: 12px;
+      text-shadow: 0 0 8px rgba(253, 224, 71, 0.3);
+    }
+
+    .modal-card p {
+      color: #e2e8f0;
+      font-size: 1rem;
+      line-height: 1.6;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Audio Element -->
+  <audio id="bg-music" autoplay loop>
+    <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_c8c8a7051b.mp3?filename=happy-birthday-155461.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- Glowing Stars Background -->
+  <div class="stars-bg">
+    <div class="star" style="--top: 15%; --left: 12%; --size: 4px; --duration: 1.5s; --delay: 0s;"></div>
+    <div class="star" style="--top: 28%; --left: 80%; --size: 6px; --duration: 2.2s; --delay: 0.5s;"></div>
+    <div class="star" style="--top: 65%; --left: 18%; --size: 5px; --duration: 1.8s; --delay: 1.2s;"></div>
+    <div class="star" style="--top: 75%; --left: 85%; --size: 4px; --duration: 2s; --delay: 0.3s;"></div>
+  </div>
+
+  <!-- Background Floating Text -->
+  <div class="floating-bg">
+    <span class="float-text" style="--left: 40%; --delay: 0s; --duration: 9s; --size: 1.1rem;">Happy Birthday</span>
+    <span class="float-text" style="--left: 60%; --delay: 3s; --duration: 10s; --size: 1.2rem;">Happy Birthday</span>
+    <span class="float-text" style="--left: 30%; --delay: 0s; --duration: 10s; --size: 1.1rem;">Happy Birthday</span>
+    <span class="float-text" style="--left: 80%; --delay: 3s; --duration: 8s; --size: 1.2rem;">Happy Birthday</span>
+    <span class="float-text" style="--left: 10%; --delay: 0s; --duration: 9s; --size: 1.2rem;">Happy Birthday</span>
+  </div>
+
+  <!-- Main Card -->
+  <div class="card">
+    <div class="cake-fill-wrapper">
+      <div class="cake">
+        <div class="candle">
+          <div class="fuego"></div>
+        </div>
+        <div class="icing"></div>
+        <div class="drips">
+          <div class="drip"></div>
+          <div class="drip"></div>
+          <div class="drip"></div>
+          <div class="drip"></div>
+          <div class="drip"></div>
+        </div>
+        <div class="layer layer-top"></div>
+        <div class="layer layer-middle"></div>
+        <div class="layer layer-bottom"></div>
+      </div>
+      <div class="plate"></div>
+    </div>
+
+    <div class="text">
+      <h1>Happy Birthday!</h1>
+      <p>Moo! ❤ </p>
+    </div>
+
+    <!-- Clickable Gift Button -->
+    <button class="gift-btn" onclick="openGift()"> Click To Open Your Birthday Gift</button>
+  </div>
+
+  <!-- Birthday Gift Modal -->
+  <div class="modal-overlay" id="giftModal" onclick="closeGiftOnBackdrop(event)">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closeGift()">✕</button>
+      <h2>✨ Special Wish ✨</h2>
+      <p>
+        Hello Mooooooooo! So Mwehehehe Ayun Eto nalang naisip ko Birthday Gift ko. Happy happy Birthdayyyyyyyyyy, 20 ka naaaaaa Yiiiiiiiiiii. Palabaon ko kuta kaso baka mag sobra na masyado digdi eh WHAHAHAHAH. So I wish you all the best lang naman. Hope you still doing fine. Sabi ka lang ta alukon ko yan problema mo suntukan. I Love You always. 
+      </p>
+    </div>
+  </div>
+
+  <script>
+    // Dual Side Confetti Cannons (Fires at 4.2s when candle ignites)
+    const themeColors = ['#fde047', '#93c5fd', '#ffffff', '#3b82f6', '#2563eb'];
+    
+    setTimeout(() => {
+      fireConfetti();
+    }, 4200);
+
+    function fireConfetti() {
+      confetti({
+        particleCount: 70,
+        angle: 60,
+        spread: 60,
+        origin: { x: 0, y: 0.75 },
+        colors: themeColors
+      });
+
+      confetti({
+        particleCount: 70,
+        angle: 120,
+        spread: 60,
+        origin: { x: 1, y: 0.75 },
+        colors: themeColors
+      });
+    }
+
+    // Modal Control Functions
+    function openGift() {
+      document.getElementById('giftModal').classList.add('active');
+      fireConfetti(); // Bonus surprise confetti burst when opening gift!
+    }
+
+    function closeGift() {
+      document.getElementById('giftModal').classList.remove('active');
+    }
+
+    function closeGiftOnBackdrop(e) {
+      if (e.target.classList.contains('modal-overlay')) {
+        closeGift();
+      }
+    }
+
+    // Cursor Sparkles Effect
+    let lastSparkle = 0;
+    function spawnSparkle(e) {
+      const now = Date.now();
+      if (now - lastSparkle < 35) return;
+      lastSparkle = now;
+
+      const x = e.clientX || (e.touches && e.touches[0].clientX);
+      const y = e.clientY || (e.touches && e.touches[0].clientY);
+      if (!x || !y) return;
+
+      const sparkle = document.createElement('div');
+      sparkle.className = 'sparkle';
+      sparkle.style.left = x + 'px';
+      sparkle.style.top = y + 'px';
+
+      const dx = (Math.random() - 0.5) * 35 + 'px';
+      const dy = (Math.random() - 0.5) * 35 + 'px';
+      sparkle.style.setProperty('--dx', dx);
+      sparkle.style.setProperty('--dy', dy);
+
+      const colors = ['#fde047', '#93c5fd', '#ffffff', '#60a5fa'];
+      sparkle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+
+      document.body.appendChild(sparkle);
+      setTimeout(() => sparkle.remove(), 800);
+    }
+
+    window.addEventListener('mousemove', spawnSparkle);
+    window.addEventListener('touchmove', spawnSparkle);
+
+    // Autoplay Music Logic
+    const music = document.getElementById('bg-music');
+    function tryAutoplay() {
+      music.play().catch(() => {
+        const startOnUserAction = () => {
+          music.play();
+          document.removeEventListener('click', startOnUserAction);
+          document.removeEventListener('touchstart', startOnUserAction);
+        };
+        document.addEventListener('click', startOnUserAction);
+        document.addEventListener('touchstart', startOnUserAction);
+      });
+    }
+    window.addEventListener('DOMContentLoaded', tryAutoplay);
+  </script>
+
+</body>
+</html>
